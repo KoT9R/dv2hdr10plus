@@ -1,0 +1,16 @@
+[package]
+name = "dvgpu"
+version = "0.1.0"
+edition = "2021"
+description = "Measures and composes Dolby Vision frames on the GPU for dv2hdr10plus"
+license = "Apache-2.0"
+publish = false
+
+[dependencies]
+metal = "0.33"
+
+[build-dependencies]
+cc = "1"
+
+[profile.release]
+opt-level = 3

@@ -1,0 +1,12 @@
+dv2hdr10plus
+Copyright 2026 The dv2hdr10plus authors
+
+Dolby Vision is a trademark of Dolby Laboratories. HDR10+ is a trademark of HDR10+ Technologies, LLC.
+This project is independent. It is not affiliated with, endorsed by or certified by either company.
+
+The Dolby Vision composer follows the published text of ETSI GS CCM 001. The Apache License covers the code of this
+project. It does not give you a licence to patents of third parties that may cover HEVC, Dolby Vision or HDR10+.
+
+This repository contains source code only. When you build it, it links to the FFmpeg that is installed on your computer.
+FFmpeg has its own licence (LGPL or GPL, depending on the build), and that licence applies to a program you pass on
+together with it.

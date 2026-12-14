@@ -1,0 +1,40 @@
+[build-system]
+requires = ["maturin>=1.9,<2"]
+build-backend = "maturin"
+
+[project]
+name = "dv2hdr10plus"
+version = "0.1.0"
+description = "Adds HDR10+ to Dolby Vision films, measured from the picture itself, on a Mac with Apple silicon"
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+requires-python = ">=3.12"
+dependencies = ["numpy>=2.0", "rich>=13"]
+keywords = ["hdr10plus", "dolby-vision", "hdr", "hevc", "matroska"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Operating System :: MacOS",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Rust",
+    "Topic :: Multimedia :: Video :: Conversion",
+]
+
+[dependency-groups]
+dev = ["pytest"]
+
+[tool.maturin]
+bindings = "bin"
+auditwheel = "skip"
+manifest-path = "gpu/Cargo.toml"
+python-source = "src"
+data = "dv2hdr10plus.data"
+include = [
+    { path = "dv2hdr10plus.data/**/*", format = "sdist" },
+    { path = "tests/*.py", format = "sdist" },
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", "tests"]

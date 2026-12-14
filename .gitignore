@@ -1,0 +1,9 @@
+__pycache__/
+.pytest_cache/
+.venv/
+dist/
+gpu/target/
+.dv2hdr10plus/
+*.mkv
+*.mp4
+*.hevc
