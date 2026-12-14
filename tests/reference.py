@@ -46,6 +46,7 @@ def scene(frames):
         "average": pooled.mean(),
         "peaks": [max(frame[channel].max() for frame in rgb) for channel in range(3)],
         "levels": {slot: np.max(found) if slot == 99 else np.mean(found) for slot, found in levels.items()},
+        "scene_levels": {slot: rank(pooled, percent) for slot, percent in PERCENTILES.items()},
         "brightest_99_99": max(rank(frame, 99.99) for frame in luminance),
         "percent_below_100": 100 * np.mean(pooled <= 100),
     }

@@ -25,7 +25,7 @@ class Finished:
         st, self.dovi = core.probe(film)
         self.reader, self.scan, self.stats, self.units = stream.analyse(self.task, st, folder)
         self.timestamps = self.reader.timestamps()
-        self.shots = core.scene_entries([self.stats.shot_values(k) for k in range(len(self.stats.shots))], "studio")
+        self.shots = core.scene_entries([self.stats.shot_values(k) for k in range(len(self.stats.shots))], "strict")
         self.shot_of_unit = [0] * len(self.scan.types)
         for frame, unit in enumerate(self.units):
             self.shot_of_unit[unit] = int(self.stats.shot_of[frame])

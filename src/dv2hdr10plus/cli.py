@@ -214,9 +214,9 @@ def parser():
                                description="Writes a new MKV with HDR10+ next to each film. The film itself is never changed.")
     make.add_argument("input", nargs="+", type=Path, metavar="FILM", help="MKV or MP4 file, or a folder with films")
     make.add_argument("-o", "--output", type=Path, metavar="PATH", help="MKV file or folder for the result (default: next to the film)")
-    make.add_argument("--mode", choices=["studio", "strict", "experimental"], default="studio",
-                      help="studio: HDR10+ Profile B with a tone curve, like studio discs (default); strict: Profile A, exactly by "
-                           "the standard; experimental: Profile A with the peak brightness in the distribution")
+    make.add_argument("--mode", choices=["strict", "studio", "experimental"], default="strict",
+                      help="strict: HDR10+ Profile A, exactly by the standard (default); studio: Profile B with a tone curve, counted "
+                           "the way studio files are; experimental: Profile A with the peak brightness in the distribution")
     make.add_argument("--report", type=Path, metavar="JSON", help="write measurements and checks to a file")
     make.add_argument("--keep-work", action="store_true", help="keep the temporary folder, for investigating a problem")
     make.add_argument("-v", "--verbose", action="store_true", help="show the programs that run and what they say")

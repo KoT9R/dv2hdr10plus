@@ -27,16 +27,22 @@ def pictures():
     }
 
 
+@pytest.mark.parametrize("mode", ["strict", "studio"])
 @pytest.mark.parametrize("name", pictures())
-def test_gpu_agrees_with_an_exact_calculation(tmp_path, name):
+def test_gpu_agrees_with_an_exact_calculation(tmp_path, name, mode):
     frames, raw = pictures()[name], tmp_path / "frames.yuv"
     raw.write_bytes(b"".join(plane.astype("<u2").tobytes() for frame in frames for plane in frame))
     stats = core.ShotStats(65535, [(0, len(frames))], with_y=True)
     core.measure_gpu(["--raw", str(WIDTH), str(HEIGHT), str(raw)], stats, "left")
-    expected, stored = reference.scene(frames), core.scene_entries([stats.shot_values(0)], "studio")[0]["LuminanceParameters"]
+    expected, stored = reference.scene(frames), core.scene_entries([stats.shot_values(0)], mode)[0]["LuminanceParameters"]
     values = dict(zip(core.DIST_INDEX, stored["LuminanceDistributions"]["DistributionValues"]))
-    pairs = [(expected["average"], stored["AverageRGB"]), *zip(expected["peaks"], stored["MaxScl"]), (expected["brightest_99_99"], values[5]),
-             *((nits, values[slot]) for slot, nits in expected["levels"].items())]
+    levels = expected["levels" if mode == "studio" else "scene_levels"]
+    pairs = [(expected["average"], stored["AverageRGB"]), *zip(expected["peaks"], stored["MaxScl"]),
+             *((nits, values[slot]) for slot, nits in levels.items())]
     for nits, units in pairs:
         assert abs(reference.to_pq12(nits) - reference.to_pq12(units / 10)) <= 1 or abs(nits * 10 - units) <= 1
-    assert abs(expected["percent_below_100"] - values[10]) <= 1
+    if mode == "strict":
+        assert (values[5], values[10]) == (0, 255)
+    else:
+        assert abs(reference.to_pq12(expected["brightest_99_99"]) - reference.to_pq12(values[5] / 10)) <= 1
+        assert abs(expected["percent_below_100"] - values[10]) <= 1

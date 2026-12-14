@@ -35,9 +35,8 @@ def check_against_picture(path, folder):
         values = dict(zip(SLOTS, stored["LuminanceDistributions"]["DistributionValues"]))
         assert close(expected["average"], stored["AverageRGB"])
         assert all(close(nits, value) for nits, value in zip(expected["peaks"], stored["MaxScl"]))
-        assert all(close(nits, values[slot]) for slot, nits in expected["levels"].items())
-        assert close(expected["brightest_99_99"], values[5])
-        assert abs(expected["percent_below_100"] - values[10]) <= 1
+        assert all(close(nits, values[slot]) for slot, nits in expected["scene_levels"].items())
+        assert (values[5], values[10]) == (0, 255)
         at += length
 
 
@@ -59,15 +58,15 @@ def test_profile_81_keeps_everything_and_measures_the_picture(film, tmp_path):
     check_against_picture(result, tmp_path)
 
 
-@pytest.mark.parametrize("mode", ["strict", "experimental"])
-def test_other_modes_have_no_curve(film, tmp_path, mode):
+@pytest.mark.parametrize("mode, profile", [("strict", "A"), ("experimental", "A"), ("studio", "B")])
+def test_only_studio_mode_writes_a_curve(film, tmp_path, mode, profile):
     result = tmp_path / "result.mkv"
     assert all(convert(Task(film, result, mode=mode), Here())["checks"].values())
     extracted = tmp_path / "all.json"
     subprocess.run(["hdr10plus_tool", "extract", "-i", str(result), "-o", str(extracted)], check=True, capture_output=True)
     document = json.loads(extracted.read_text())
-    assert document["JSONInfo"]["HDR10plusProfile"] == "A"
-    assert all("BezierCurveData" not in frame for frame in document["SceneInfo"])
+    assert document["JSONInfo"]["HDR10plusProfile"] == profile
+    assert {"BezierCurveData" in frame for frame in document["SceneInfo"]} == {mode == "studio"}
 
 
 @pytest.mark.parametrize("name, profile", [("hlg_film", "8.4"), ("profile5_film", "5")])
