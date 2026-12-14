@@ -35,8 +35,9 @@ def check_against_picture(path, folder):
         values = dict(zip(SLOTS, stored["LuminanceDistributions"]["DistributionValues"]))
         assert close(expected["average"], stored["AverageRGB"])
         assert all(close(nits, value) for nits, value in zip(expected["peaks"], stored["MaxScl"]))
-        assert all(close(nits, values[slot]) for slot, nits in expected["scene_levels"].items())
-        assert (values[5], values[10]) == (0, 255)
+        assert all(close(nits, values[slot]) for slot, nits in expected["levels"].items())
+        assert close(expected["brightest_99_99"], values[5])
+        assert abs(expected["percent_below_100"] - values[10]) <= 1
         at += length
 
 

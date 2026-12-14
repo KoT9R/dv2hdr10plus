@@ -21,7 +21,7 @@ def silent_stage(_label, _total, _unit="bytes"):
 class Task:
     input: Path
     output: Path
-    mode: str = "strict"
+    mode: str = "studio"
     profile7: str = "auto"
     encoder: str = "vt-quality"
     bitrate: float | None = None

@@ -50,8 +50,8 @@ something goes wrong, the unfinished file is removed, and the next film in the f
 | Option | What it does |
 |---|---|
 | `-o PATH` | MKV file or folder for the result. Default: next to the film |
-| `--mode strict` | Default. HDR10+ Profile A, counted exactly as the standard SMPTE ST 2094-40 says. No tone curve: the TV makes its own |
-| `--mode studio` | HDR10+ Profile B, counted the way studio files are, with a tone curve for scenes brighter than 500 nits |
+| `--mode studio` | Default. HDR10+ Profile B, counted the way studio files are, with a tone curve for scenes brighter than 500 nits |
+| `--mode strict` | HDR10+ Profile A, counted exactly as the standard SMPTE ST 2094-40 says. No tone curve: the TV makes its own |
 | `--mode experimental` | Profile A, plus the peak brightness of the scene in the distribution |
 | `--profile7 auto` | Default for UHD Blu-ray. See [Profile 7](#profile-7) |
 | `--profile7 keep` | Leave both layers of a profile 7 film exactly as they are |
@@ -95,9 +95,10 @@ A UHD Blu-ray film carries a second video layer.
 1. **Measure.** The film is decoded on the media engine and each frame goes straight to a Metal shader. For every frame it
    counts the brightness of all pixels: the average, the peak of each colour and the distribution. Frames are grouped into
    scenes by the scene marks in the Dolby Vision data.
-2. **Describe.** Each scene becomes an HDR10+ record. The distribution is taken from all pixels of the scene together, as
-   the standard defines it. `--mode studio` counts every frame by itself and then combines the frames, and adds a tone curve
-   to scenes brighter than 500 nits. The curve comes from a small model that was fitted to 273 scenes with studio HDR10+.
+2. **Describe.** Each scene becomes an HDR10+ record. As in studio files, every frame is counted by itself and then the
+   frames are combined, so that a short flash is not lost in a long dark scene. Scenes brighter than 500 nits also get a tone
+   curve from a small model that was fitted to 273 scenes with studio HDR10+. `--mode strict` follows the text of the
+   standard instead: one distribution for all pixels of the scene together, and no curve.
 3. **Write.** The records are inserted into the video in one pass over the MKV. Everything else is copied byte for byte, and
    the index used for jumping is corrected. A film grows by 0.02–0.07 %.
 4. **Check.** The new file is read back in full and compared with the original. Every slice of the picture, every Dolby
@@ -119,11 +120,11 @@ the scale.
 **Studios count differently from the standard.** This is the comparison with the HDR10+ that studios shipped, on 125 whole
 scenes from three films and three episodes of a series:
 
-| Value | `strict`: typical difference | `strict`: close | `studio`: typical difference | `studio`: close |
+| Value | `studio`: typical difference | `studio`: close | `strict`: typical difference | `strict`: close |
 |---|---|---|---|---|
 | Average brightness | 0.5 % | 99 % | 0.5 % | 99 % |
-| Brightness distribution | 0.9 % | 89 % | 0.7 % | 97 % |
-| Scene peak (the 99.98 % value) | 3.8 % | 40 % | 0.7 % | 91 % |
+| Brightness distribution | 0.7 % | 97 % | 0.9 % | 89 % |
+| Scene peak (the 99.98 % value) | 0.7 % | 91 % | 3.8 % | 40 % |
 | Peak of red, green and blue | 1.2 % | 63 % | 1.2 % | 63 % |
 
 "Close" is the share of values within 10 steps of the 4095-step PQ scale, about 2 % of brightness, or within 0.1 nit.
@@ -186,7 +187,7 @@ and ssh access with a key. For 7 MEL films it also needs `mkvtoolnix`. Nothing i
 - **HDR10+ may not look different.** It helps a TV that is darker than the film. On a very bright TV the picture can look
   the same as plain HDR10.
 - **The tone curve is learned from one series**, from scenes with peaks of 504 to 827 nits. Brighter scenes are extrapolated,
-  and only two such scenes were available for checking. This matters only with `--mode studio`.
+  and only two such scenes were available for checking. `--mode strict` leaves the curve out.
 - **The coverage of some profiles is thin.** The table above says what each one was tested on. Please report films that fail.
 - **No certification.** The result is not certified by anyone, and a TV may treat it differently from a studio release.
 - The tool does not remove copy protection.
